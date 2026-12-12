@@ -68,17 +68,19 @@ class BromicEntity(Entity):
 
         # Device info. The bridge link uses via_device_id (a device registry
         # id) because the identifier-tuple via_device parameter is deprecated
-        # for removal in core 2027.8.
-        device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{port_id}_{id_location}")},
-            name=device_name,
-            manufacturer=MANUFACTURER,
-            model=f"{MODEL} ({controller_type.upper()})",
-            sw_version=SW_VERSION,
-        )
+        # for removal in core 2027.8. Collect the fields first and build the
+        # DeviceInfo in one call: item assignment after construction is
+        # deprecated since core 2026.12, where DeviceInfo became a dataclass.
+        device_info_kwargs: dict[str, Any] = {
+            "identifiers": {(DOMAIN, f"{port_id}_{id_location}")},
+            "name": device_name,
+            "manufacturer": MANUFACTURER,
+            "model": f"{MODEL} ({controller_type.upper()})",
+            "sw_version": SW_VERSION,
+        }
         if via_device_id is not None:
-            device_info["via_device_id"] = via_device_id
-        self._attr_device_info = device_info
+            device_info_kwargs["via_device_id"] = via_device_id
+        self._attr_device_info = DeviceInfo(**device_info_kwargs)
 
         # State tracking
         self._attr_available = True
