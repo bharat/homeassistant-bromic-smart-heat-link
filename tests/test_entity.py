@@ -7,7 +7,7 @@ that toggles `_attr_available`.
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from custom_components.bromic_smart_heat_link.const import (
     ATTR_COMMAND_COUNT,
@@ -78,6 +78,40 @@ class TestIdentifiers:
         entity = _make_entity(hub, id_location=1)
         assert "via_device_id" not in entity.device_info
         assert "via_device" not in entity.device_info
+
+    def test_device_info_built_in_one_call_with_via_device_id(self) -> None:
+        # DeviceInfo must be built by a single constructor call (no item
+        # assignment afterwards, which core 2026.12 deprecates), and the
+        # entity must use exactly the object that call returned.
+        hub = _make_hub(port="/dev/ttyUSB0")
+        with patch(
+            "custom_components.bromic_smart_heat_link.entity.DeviceInfo"
+        ) as device_info_cls:
+            entity = _make_entity(
+                hub, id_location=1, via_device_id="bridge-registry-id"
+            )
+        device_info_cls.assert_called_once()
+        assert device_info_cls.call_args.args == ()
+        kwargs = device_info_cls.call_args.kwargs
+        assert kwargs["via_device_id"] == "bridge-registry-id"
+        assert kwargs["identifiers"] == {(DOMAIN, "_dev_ttyUSB0_1")}
+        assert "via_device" not in kwargs
+        assert entity.device_info is device_info_cls.return_value
+        device_info_cls.return_value.__setitem__.assert_not_called()
+
+    def test_device_info_built_in_one_call_without_via_device_id(self) -> None:
+        hub = _make_hub(port="/dev/ttyUSB0")
+        with patch(
+            "custom_components.bromic_smart_heat_link.entity.DeviceInfo",
+            new_callable=MagicMock,
+        ) as device_info_cls:
+            entity = _make_entity(hub, id_location=1)
+        device_info_cls.assert_called_once()
+        kwargs = device_info_cls.call_args.kwargs
+        assert "via_device_id" not in kwargs
+        assert "via_device" not in kwargs
+        assert entity.device_info is device_info_cls.return_value
+        device_info_cls.return_value.__setitem__.assert_not_called()
 
     def test_device_info_name_includes_id(self) -> None:
         hub = _make_hub()
