@@ -8,6 +8,9 @@ retry policy, statistics tracking, the `ConfigEntryNotReady` path used by
 
 from __future__ import annotations
 
+import subprocess
+import sys
+from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -336,3 +339,78 @@ class TestAsyncTestConnection:
         async_send = AsyncMock(side_effect=BromicTimeoutError("nope"))
         with patch.object(hub, "async_send_command", async_send):
             assert await hub.async_test_connection() is False
+
+
+class TestDiscoverPorts:
+    """`discover_ports` lists serial ports via `serial.tools.list_ports`."""
+
+    def test_hub_imports_serial_tools_list_ports_itself(self) -> None:
+        """
+        Regression test for issue #140.
+
+        `serial.tools.list_ports` is a submodule that `import serial` does not
+        load. The hub must import it explicitly instead of relying on some
+        other module having imported it first, so check in a fresh interpreter
+        that importing only the hub module is enough.
+        """
+        repo_root = Path(__file__).resolve().parent.parent
+        code = (
+            "import custom_components.bromic_smart_heat_link.hub as hub\n"
+            "assert callable(hub.serial.tools.list_ports.comports)\n"
+        )
+        result = subprocess.run(  # noqa: S603
+            [sys.executable, "-c", code],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr
+
+    async def test_returns_sorted_port_info(self) -> None:
+        def _port(device: str, **attrs: object) -> MagicMock:
+            fields = {
+                "description": None,
+                "vid": None,
+                "pid": None,
+                "manufacturer": None,
+                "product": None,
+            }
+            port = MagicMock(spec=["device", *fields])
+            port.device = device
+            for name, value in (fields | attrs).items():
+                setattr(port, name, value)
+            return port
+
+        fake_ports = [
+            _port(
+                "/dev/ttyUSB1",
+                description="USB Serial",
+                vid=0x0403,
+                pid=0x6001,
+                manufacturer="FTDI",
+                product="FT232R",
+            ),
+            _port("/dev/ttyUSB0"),
+        ]
+        with patch.object(
+            pyserial.tools.list_ports, "comports", return_value=fake_ports
+        ):
+            ports = await BromicHub.discover_ports()
+
+        assert ports == [
+            {
+                "device": "/dev/ttyUSB0",
+                "name": "/dev/ttyUSB0",
+                "description": "Unknown",
+            },
+            {
+                "device": "/dev/ttyUSB1",
+                "name": "/dev/ttyUSB1",
+                "description": "USB Serial",
+                "vid_pid": "0403:6001",
+                "manufacturer": "FTDI",
+                "product": "FT232R",
+            },
+        ]
