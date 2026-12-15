@@ -9,6 +9,7 @@ import time
 from typing import TYPE_CHECKING, Any
 
 import serial
+import serial.tools.list_ports
 from homeassistant.core import callback
 
 from .const import (
@@ -360,7 +361,7 @@ class BromicHub:
 
             return sorted(ports, key=lambda x: x["device"])
 
-        return await asyncio.get_event_loop().run_in_executor(None, _discover)
+        return await asyncio.get_running_loop().run_in_executor(None, _discover)
 
     @staticmethod
     async def test_port(port: str) -> bool:
