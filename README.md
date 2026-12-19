@@ -1,6 +1,6 @@
 # Bromic Smart Heat Link Integration for Home Assistant
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/custom-components/hacs)
+[![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
 [![Brand](https://github.com/bharat/homeassistant-bromic-smart-heat-link/actions/workflows/brand-validation.yml/badge.svg?branch=main)](https://github.com/bharat/homeassistant-bromic-smart-heat-link/actions/workflows/brand-validation.yml?query=branch%3Amain)
 [![Lint](https://github.com/bharat/homeassistant-bromic-smart-heat-link/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/bharat/homeassistant-bromic-smart-heat-link/actions/workflows/lint.yml?query=branch%3Amain)
 [![Validate](https://github.com/bharat/homeassistant-bromic-smart-heat-link/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/bharat/homeassistant-bromic-smart-heat-link/actions/workflows/validate.yml?query=branch%3Amain)
@@ -28,11 +28,10 @@ A Home Assistant custom integration for controlling Bromic outdoor heaters via t
 
 ### HACS (Recommended)
 
-1. Open HACS in Home Assistant
-2. Go to "Integrations"
-3. Click the three dots in the top right corner → "Custom repositories"
-4. Add this repository URL and select "Integration" as the category
-5. Install the integration and restart Home Assistant
+Bromic Smart Heat Link is in the HACS default store, so there is nothing to add by hand.
+
+1. Open HACS, search for **Bromic Smart Heat Link** and download it (or use the button below).
+2. Restart Home Assistant.
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bharat&repository=homeassistant-bromic-smart-heat-link)
 
