@@ -507,7 +507,9 @@ class OptionsFlowHandler(config_entries.OptionsFlowWithConfigEntry):
                     .replace(":", "_")
                 )
                 device_identifier = (DOMAIN, f"{port_id}_{controller_id}")
-                device = dev_reg.async_get_device(identifiers={device_identifier})
+                device = dev_reg.async_get_device_by_identifier(
+                    device_identifier, self.config_entry.entry_id
+                )
                 if device:
                     # Remove entities then device
                     for ent_id in list(ent_reg.entities):
@@ -600,8 +602,8 @@ class OptionsFlowHandler(config_entries.OptionsFlowWithConfigEntry):
                     if old_port != new_port:
                         dev_reg = dr.async_get(self.hass)
                         old_port_id = old_port.replace("/", "_").replace(":", "_")
-                        device = dev_reg.async_get_device(
-                            identifiers={(DOMAIN, old_port_id)}
+                        device = dev_reg.async_get_device_by_identifier(
+                            (DOMAIN, old_port_id), self.config_entry.entry_id
                         )
                         if device:
                             dev_reg.async_remove_device(device.id)
@@ -670,8 +672,8 @@ class OptionsFlowHandler(config_entries.OptionsFlowWithConfigEntry):
                     if old_port != new_port:
                         dev_reg = dr.async_get(self.hass)
                         old_port_id = old_port.replace("/", "_").replace(":", "_")
-                        device = dev_reg.async_get_device(
-                            identifiers={(DOMAIN, old_port_id)}
+                        device = dev_reg.async_get_device_by_identifier(
+                            (DOMAIN, old_port_id), self.config_entry.entry_id
                         )
                         if device:
                             dev_reg.async_remove_device(device.id)
